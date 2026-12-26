@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sanchit Smart Card</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #111; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    .card { width: 90%; max-width: 380px; background: #1c1c1e; padding: 28px 20px; border-radius: 22px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.6); border: 1px solid #d4af37; }
+    .logo { width: 85px; height: 85px; border-radius: 50%; object-fit: cover; border: 2px solid #d4af37; margin-bottom: 12px; }
+    h2 { margin: 5px 0 4px; font-size: 22px; color: #f5d061; }
+    p { margin: 0 0 22px; font-size: 13px; color: #aaa; }
+    .btn { display: block; text-decoration: none; color: #fff; padding: 15px; margin: 12px 0; border-radius: 12px; font-weight: bold; font-size: 15px; transition: 0.2s; }
+    .review { background: #1a73e8; }
+    .upi { background: #00b9f1; color: #000; }
+    .wa { background: #25d366; color: #000; }
+    .ig { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+    .footer { margin-top: 20px; font-size: 11px; color: #666; }
+  </style>
+</head>
+<body>
+  <div class="card" id="app">
+    <img id="shopImg" class="logo" src="https://flaticon.com" alt="Logo">
+    <h2 id="shopName">Sanchit Smart Card</h2>
+    <p id="cardTag">Tap or Scan Active</p>
+    <div id="links"></div>
+    <div class="footer">Powered by SanchitSmartCard.in</div>
+  </div>
+
+  <script>
+    const SHEET_CSV_URL = "PASTE_YOUR_GOOGLE_SHEET_CSV_LINK_HERE";
+
+    const path = window.location.pathname.replace(/\//g, '').toLowerCase() || 'c1';
+    document.getElementById('cardTag').innerText = "Card ID: " + path.toUpperCase();
+
+    async function loadCard() {
+      if (SHEET_CSV_URL.startsWith("PASTE_")) {
+        showDefault();
+        return;
+      }
+      try {
+        const res = await fetch(SHEET_CSV_URL);
+        const text = await res.text();
+        const rows = text.split('\n').map(r => r.split(','));
+        const match = rows.find(r => r[0] && r[0].trim().toLowerCase() === path);
+        if (match) {
+          document.getElementById('shopName').innerText = match[1] || "Welcome";
+          if (match[2] && match[2].trim().startsWith('http')) document.getElementById('shopImg').src = match[2].trim();
+          let html = '';
+          if (match[3] && match[3].trim()) html += `<a class="btn review" href="${match[3].trim()}">⭐ GIVE US A GOOGLE REVIEW</a>`;
+          if (match[4] && match[4].trim()) html += `<a class="btn upi" href="${match[4].trim()}">💳 PAY VIA UPI</a>`;
+          if (match[5] && match[5].trim()) html += `<a class="btn wa" href="${match[5].trim()}">💬 CHAT ON WHATSAPP</a>`;
+          if (match[6] && match[6].trim()) html += `<a class="btn ig" href="${match[6].trim()}">📸 FOLLOW ON INSTAGRAM</a>`;
+          document.getElementById('links').innerHTML = html || "<p>Links coming soon...</p>";
+        } else {
+          showDefault();
+        }
+      } catch (e) { showDefault(); }
+    }
+
+    function showDefault() {
+      document.getElementById('links').innerHTML = `
+        <a class="btn review" href="https://google.com">⭐ GIVE US A GOOGLE REVIEW</a>
+        <a class="btn upi" href="#">💳 PAY VIA UPI</a>
+        <a class="btn wa" href="https://wa.me">💬 CHAT ON WHATSAPP</a>
+        <a class="btn ig" href="https://instagram.com">📸 FOLLOW ON INSTAGRAM</a>
+      `;
+    }
+    loadCard();
+  </script>
+</body>
+</html>
