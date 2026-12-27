@@ -1,56 +1,171 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sanchit Smart Card</title>
   <style>
-    body { margin: 0; font-family: Arial, sans-serif; background: #111; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-    .card { width: 90%; max-width: 380px; background: #1c1c1e; padding: 28px 20px; border-radius: 22px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.6); border: 1px solid #d4af37; }
-    .logo { width: 85px; height: 85px; border-radius: 50%; object-fit: cover; border: 2px solid #d4af37; margin-bottom: 12px; }
-    h2 { margin: 5px 0 4px; font-size: 22px; color: #f5d061; }
-    p { margin: 0 0 22px; font-size: 13px; color: #aaa; }
-    .btn { display: block; text-decoration: none; color: #fff; padding: 15px; margin: 12px 0; border-radius: 12px; font-weight: bold; font-size: 15px; transition: 0.2s; }
-    .review { background: #1a73e8; }
-    .upi { background: #00b9f1; color: #000; }
-    .wa { background: #25d366; color: #000; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top, #1f1c18 0%, #0a0a0c 100%);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(145deg, #202024, #121214);
+      padding: 34px 24px 26px;
+      border-radius: 28px;
+      text-align: center;
+      border: 1.5px solid #d4af37;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 25px rgba(212, 175, 55, 0.18);
+      animation: fadeUp 0.6s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .logo-wrap { position: relative; display: inline-block; margin-bottom: 14px; }
+    .logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #f5d061;
+      padding: 4px;
+      background: #141416;
+      box-shadow: 0 8px 25px rgba(245, 208, 97, 0.3);
+    }
+    .verified {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: #1a73e8;
+      color: #fff;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #1c1c1e;
+      font-weight: bold;
+    }
+    h2 {
+      font-size: 24px;
+      font-weight: bold;
+      color: #f5d061;
+      margin-bottom: 6px;
+      letter-spacing: 0.4px;
+    }
+    .subtitle { font-size: 13px; color: #bbb; margin-bottom: 10px; }
+    .badge {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.15);
+      color: #f5d061;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      padding: 4px 14px;
+      border-radius: 50px;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-bottom: 24px;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fff;
+      padding: 15px 18px;
+      margin: 13px 0;
+      border-radius: 16px;
+      font-weight: bold;
+      font-size: 15px;
+      transition: transform 0.18s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .review {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+      animation: pulseGlow 2.4s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35); }
+      50% { box-shadow: 0 8px 28px rgba(59, 130, 246, 0.7); }
+    }
+    .upi { background: linear-gradient(135deg, #00d2ff, #0099cc); color: #061821; }
+    .wa { background: linear-gradient(135deg, #25d366, #128c7e); color: #fff; }
     .ig { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
-    .footer { margin-top: 20px; font-size: 11px; color: #666; }
+    .footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+      color: #777;
+    }
+    .footer span { color: #d4af37; font-weight: bold; }
   </style>
 </head>
 <body>
   <div class="card" id="app">
-    <img id="shopImg" class="logo" src="https://flaticon.com" alt="Logo">
+    <div class="logo-wrap">
+      <img id="shopImg" class="logo" src="" alt="Logo">
+      <div class="verified">✓</div>
+    </div>
     <h2 id="shopName">Sanchit Smart Card</h2>
-    <p id="cardTag">Tap or Scan Active</p>
+    <div class="subtitle">Tap a button below to connect with us</div>
+    <div class="badge" id="cardTag">CARD ID: C1</div>
     <div id="links"></div>
-    <div class="footer">Powered by SanchitSmartCard.in</div>
+    <div class="footer">Powered by <span>SanchitSmartCard.in</span></div>
   </div>
 
   <script>
-    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1xai5n6X1DgKUp-RJZbIareB15QPFvv9V/export?format=csv";
+    const d1 = "https:" + "//docs.";
+    const d2 = "google.com" + "/spreadsheets/d/1xai5n6X1DgKUp-RJZbIareB15QPFvv9V/export?format=csv";
+    const SHEET_CSV_URL = d1 + d2;
+
     const path = window.location.pathname.replace(/\//g, '').toLowerCase() || 'c1';
-    document.getElementById('cardTag').innerText = "Card ID: " + path.toUpperCase();
+    document.getElementById('cardTag').innerText = "CARD ID: " + path.toUpperCase();
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (c === '"') { inQuotes = !inQuotes; }
+        else if (c === ',' && !inQuotes) { row.push(cell.trim()); cell = ''; }
+        else if ((c === '\n' || c === '\r') && !inQuotes) {
+          if (cell || row.length) { row.push(cell.trim()); rows.push(row); row = []; cell = ''; }
+        } else { cell += c; }
+      }
+      if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+      return rows;
+    }
 
     async function loadCard() {
-      if (SHEET_CSV_URL.startsWith("PASTE_")) {
-        showDefault();
-        return;
-      }
       try {
-        const res = await fetch(SHEET_CSV_URL);
+        const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
         const text = await res.text();
-        const rows = text.split('\n').map(r => r.split(','));
-        const match = rows.find(r => r[0] && r[0].trim().toLowerCase() === path);
+        const rows = parseCSV(text);
+        const match = rows.find(r => r[0] && r[0].toLowerCase() === path);
         if (match) {
           document.getElementById('shopName').innerText = match[1] || "Welcome";
-          if (match[2] && match[2].trim().startsWith('http')) document.getElementById('shopImg').src = match[2].trim();
+          if (match[2] && match[2].startsWith('http')) document.getElementById('shopImg').src = match[2];
           let html = '';
-          if (match[3] && match[3].trim()) html += `<a class="btn review" href="${match[3].trim()}">⭐ GIVE US A GOOGLE REVIEW</a>`;
-          if (match[4] && match[4].trim()) html += `<a class="btn upi" href="${match[4].trim()}">💳 PAY VIA UPI</a>`;
-          if (match[5] && match[5].trim()) html += `<a class="btn wa" href="${match[5].trim()}">💬 CHAT ON WHATSAPP</a>`;
-          if (match[6] && match[6].trim()) html += `<a class="btn ig" href="${match[6].trim()}">📸 FOLLOW ON INSTAGRAM</a>`;
-          document.getElementById('links').innerHTML = html || "<p>Links coming soon...</p>";
+          if (match[3]) html += `<a class="btn review" href="${match[3]}">⭐ Rate Us on Google</a>`;
+          if (match[4]) html += `<a class="btn upi" href="${match[4]}">💳 Pay via UPI</a>`;
+          if (match[5]) html += `<a class="btn wa" href="${match[5]}">💬 Chat on WhatsApp</a>`;
+          if (match[6]) html += `<a class="btn ig" href="${match[6]}">📸 Follow on Instagram</a>`;
+          document.getElementById('links').innerHTML = html || "<p class='subtitle'>Links coming soon...</p>";
         } else {
           showDefault();
         }
@@ -59,10 +174,10 @@
 
     function showDefault() {
       document.getElementById('links').innerHTML = `
-        <a class="btn review" href="https://google.com">⭐ GIVE US A GOOGLE REVIEW</a>
-        <a class="btn upi" href="#">💳 PAY VIA UPI</a>
-        <a class="btn wa" href="https://wa.me">💬 CHAT ON WHATSAPP</a>
-        <a class="btn ig" href="https://instagram.com">📸 FOLLOW ON INSTAGRAM</a>
+        <a class="btn review" href="https://google.com">⭐ Rate Us on Google</a>
+        <a class="btn upi" href="#">💳 Pay via UPI</a>
+        <a class="btn wa" href="https://wa.me">💬 Chat on WhatsApp</a>
+        <a class="btn ig" href="https://instagram.com">📸 Follow on Instagram</a>
       `;
     }
     loadCard();
