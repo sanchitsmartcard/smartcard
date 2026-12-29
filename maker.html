@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sanchit Smart Card - 4x4 Maker</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
 body{margin:0;background:#0d0d0d;color:#fff;display:flex;flex-direction:column;align-items:center;padding:16px}
 .box{width:100%;max-width:460px;background:#181818;border:2px solid #d4af37;border-radius:12px;padding:16px;margin-bottom:16px}
 h2{margin:0 0 6px;font-size:18px;color:#f5d061;text-align:center}
@@ -18,7 +17,7 @@ input{width:100%;background:#262626;border:1px solid #555;color:#fff;padding:9px
 button{width:100%;padding:13px;border:none;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer;margin-top:6px;background:#d4af37;color:#000}
 button:disabled{opacity:.5}
 #st{margin-top:10px;font-size:12px;text-align:center;color:#4ade80;font-weight:bold}
-canvas{width:340px;height:340px;border:2px solid #d4af37;border-radius:10px;background:#000;margin-top:8px}
+canvas{width:350px;height:350px;border-radius:26px;background:#1a1a1a;margin-top:8px;box-shadow:0 8px 25px rgba(0,0,0,.8)}
 </style>
 </head>
 <body>
@@ -33,7 +32,7 @@ canvas{width:340px;height:340px;border:2px solid #d4af37;border-radius:10px;back
   <button id="genBtn">GENERATE PRINT-READY PDF (4x4 INCH)</button>
   <div id="st">Ready — Select QR images to preview #C1</div>
 </div>
-<label>Live Card Preview (300 DPI)</label>
+<label>Live Card Preview (4x4 Inch @ 300 DPI)</label>
 <canvas id="cv" width="1200" height="1200"></canvas>
 <script>
 (function(){var s=document.createElement('script');s.src=['https://unpkg.com','jspdf@2.5.1','dist','jspdf.umd.min.js'].join('/');document.head.appendChild(s);})();
@@ -43,38 +42,87 @@ function sortFiles(f){return Array.from(f).sort((a,b)=>a.name.localeCompare(b.na
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
 function toDataURL(file){return new Promise(res=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.readAsDataURL(file);});}
 function rRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
-function drawStar(c,cx,cy,outR,inR){let rot=Math.PI/2*3,step=Math.PI/5;c.beginPath();c.moveTo(cx,cy-outR);for(let i=0;i<5;i++){c.lineTo(cx+Math.cos(rot)*outR,cy+Math.sin(rot)*outR);rot+=step;c.lineTo(cx+Math.cos(rot)*inR,cy+Math.sin(rot)*inR);rot+=step;}c.closePath();c.fillStyle='#FFC107';c.fill();}
-function drawWA(c,cx,cy,r){c.save();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.fillStyle='#25D366';c.fill();c.lineWidth=4;c.strokeStyle='#fff';c.stroke();const br=r*0.54;c.beginPath();c.arc(cx,cy-2,br,0.25*Math.PI,2.05*Math.PI);c.lineTo(cx-br*0.95,cy+br*0.95);c.closePath();c.lineWidth=6;c.stroke();c.beginPath();c.arc(cx,cy-2,br*0.42,0.2*Math.PI,1.15*Math.PI);c.lineWidth=7;c.stroke();c.restore();}
-function drawIG(c,cx,cy,r){c.save();const g=c.createLinearGradient(cx-r,cy+r,cx+r,cy-r);g.addColorStop(0,'#f09433');g.addColorStop(0.5,'#dc2743');g.addColorStop(1,'#bc1888');c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.fillStyle=g;c.fill();c.lineWidth=4;c.strokeStyle='#fff';c.stroke();const s=r*1.05;c.lineWidth=6;rRect(c,cx-s/2,cy-s/2,s,s,14);c.stroke();c.beginPath();c.arc(cx,cy,r*0.25,0,Math.PI*2);c.stroke();c.beginPath();c.arc(cx+s*0.28,cy-s*0.28,4.5,0,Math.PI*2);c.fillStyle='#fff';c.fill();c.restore();}
-function drawHand(c,x,y){c.save();const gold='#F3D06B';c.strokeStyle=gold;c.fillStyle=gold;c.lineWidth=10;rRect(c,x+70,y+60,145,250,22);c.stroke();c.lineWidth=5;rRect(c,x+84,y+84,117,195,10);c.stroke();c.beginPath();c.moveTo(x+125,y+72);c.lineTo(x+160,y+72);c.stroke();c.fillStyle='#111';c.lineWidth=9;c.beginPath();c.moveTo(x+55,y+230);c.quadraticCurveTo(x+25,y+295,x+75,y+365);c.lineTo(x+185,y+365);c.quadraticCurveTo(x+225,y+315,x+215,y+250);c.stroke();for(let i=0;i<3;i++){rRect(c,x+195,y+150+i*36,42,26,13);c.fill();c.stroke();}rRect(c,x+42,y+175,46,30,14);c.fill();c.stroke();c.lineWidth=8;c.lineCap='round';for(let i=1;i<=3;i++){c.beginPath();c.arc(x+235,y+75,i*26,-0.35*Math.PI,0.25*Math.PI);c.stroke();}c.fillStyle=gold;c.font='bold 28px Arial';c.textAlign='center';c.fillText('TAP PHONE',x+145,y+415);c.restore();}
-async function drawCard(num,qrImg){
-  const W=1200,H=1200,bg=ctx.createRadialGradient(600,600,100,600,600,700);
-  bg.addColorStop(0,'#1B170D');bg.addColorStop(1,'#080808');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-  const gg=ctx.createLinearGradient(0,0,W,H);gg.addColorStop(0,'#F9E08A');gg.addColorStop(0.5,'#C89B2B');gg.addColorStop(1,'#F5D061');
-  ctx.strokeStyle=gg;ctx.lineWidth=14;rRect(ctx,32,32,W-64,H-64,42);ctx.stroke();
-  ctx.lineWidth=4;rRect(ctx,54,54,W-108,H-108,30);ctx.stroke();
-  ctx.fillStyle=gg;ctx.font='bold 76px Arial';ctx.textAlign='center';ctx.fillText('CONNECT WITH US',600,165);
-  ctx.strokeStyle='#C89B2B';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(160,195);ctx.lineTo(1040,195);ctx.stroke();
-  for(let i=0;i<5;i++)drawStar(ctx,420+i*90,260,34,15);
-  ctx.fillStyle='#181818';ctx.strokeStyle='#D4AF37';ctx.lineWidth=4;rRect(ctx,90,325,340,125,22);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(150,387,32,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#4285F4';ctx.font='bold 44px Arial';ctx.fillText('G',150,403);
-  ctx.fillStyle='#fff';ctx.font='bold 30px Arial';ctx.textAlign='left';ctx.fillText('Google',200,380);
-  ctx.fillStyle='#F5D061';ctx.font='bold 26px Arial';ctx.fillText('Review',200,416);
-  ctx.fillStyle='#181818';rRect(ctx,455,325,340,125,22);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#4ADE80';ctx.font='bold 38px Arial';ctx.textAlign='center';ctx.fillText('UPI',530,400);
-  ctx.fillStyle='#fff';ctx.font='bold 30px Arial';ctx.textAlign='left';ctx.fillText('Pay',600,380);
-  ctx.fillStyle='#F5D061';ctx.font='bold 26px Arial';ctx.fillText('Here',600,416);
-  ctx.fillStyle='#181818';rRect(ctx,820,325,290,125,22);ctx.fill();ctx.stroke();
-  drawWA(ctx,910,387,42);drawIG(ctx,1020,387,42);
-  drawHand(ctx,130,525);
-  ctx.fillStyle='#fff';ctx.strokeStyle=gg;ctx.lineWidth=10;rRect(ctx,590,515,480,480,32);ctx.fill();ctx.stroke();
-  if(qrImg){ctx.drawImage(qrImg,618,543,424,424);}else{ctx.fillStyle='#222';ctx.font='bold 30px Arial';ctx.textAlign='center';ctx.fillText('QR CODE',830,745);ctx.fillText('#C'+num,830,790);}
-  ctx.fillStyle='#F5D061';ctx.font='bold 28px Arial';ctx.textAlign='center';ctx.fillText('SCAN QR CODE',830,1042);
-  ctx.strokeStyle='#C89B2B';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(90,1075);ctx.lineTo(1110,1075);ctx.stroke();
-  ctx.fillStyle='#F9E08A';ctx.font='bold 38px Arial';ctx.textAlign='left';ctx.fillText('#C'+num,100,1130);
-  ctx.fillStyle='#fff';ctx.font='bold 32px Arial';ctx.textAlign='right';ctx.fillText('((nfc))  sanchitsmartcard.in',1100,1130);
+function drawStar(c,cx,cy,outR,inR){let rot=Math.PI/2*3,step=Math.PI/5;c.beginPath();c.moveTo(cx,cy-outR);for(let i=0;i<5;i++){c.lineTo(cx+Math.cos(rot)*outR,cy+Math.sin(rot)*outR);rot+=step;c.lineTo(cx+Math.cos(rot)*inR,cy+Math.sin(rot)*inR);rot+=step;}c.closePath();c.fillStyle='#F5C518';c.fill();}
+
+function drawGoogleCircle(c,cx,cy,r){
+  c.save();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.fillStyle='#1C1C1C';c.fill();c.lineWidth=6;c.strokeStyle='#A6A6A6';c.stroke();
+  const gr=r*0.56;c.lineWidth=22;c.lineCap='butt';
+  c.beginPath();c.strokeStyle='#EA4335';c.arc(cx,cy,gr,-0.82*Math.PI,-0.18*Math.PI);c.stroke();
+  c.beginPath();c.strokeStyle='#FBBC05';c.arc(cx,cy,gr,0.78*Math.PI,1.22*Math.PI);c.stroke();
+  c.beginPath();c.strokeStyle='#34A853';c.arc(cx,cy,gr,0.18*Math.PI,0.82*Math.PI);c.stroke();
+  c.beginPath();c.strokeStyle='#4285F4';c.arc(cx,cy,gr,-0.05*Math.PI,0.22*Math.PI);c.stroke();
+  c.fillStyle='#4285F4';c.fillRect(cx,cy-11,gr+11,22);c.restore();
 }
+
+function drawUPICircle(c,cx,cy,r){
+  c.save();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.fillStyle='#EBEBEB';c.fill();c.lineWidth=6;c.strokeStyle='#A6A6A6';c.stroke();
+  c.fillStyle='#4A4A4A';c.font='italic 900 44px Arial';c.textAlign='center';c.fillText('UPI',cx-12,cy-6);
+  c.fillStyle='#E87722';c.beginPath();c.moveTo(cx+38,cy-36);c.lineTo(cx+54,cy-20);c.lineTo(cx+38,cy-4);c.closePath();c.fill();
+  c.fillStyle='#138808';c.beginPath();c.moveTo(cx+46,cy-36);c.lineTo(cx+62,cy-20);c.lineTo(cx+46,cy-4);c.closePath();c.fill();
+  c.fillStyle='#555';c.font='bold 9.5px Arial';c.fillText('UNIFIED PAYMENTS INTERFACE',cx,cy+10);
+  c.strokeStyle='#138808';c.lineWidth=2.5;rRect(c,cx-56,cy+18,112,26,5);c.stroke();
+  c.fillStyle='#138808';c.font='bold 16px Arial';c.fillText('PAY HERE',cx,cy+37);c.restore();
+}
+
+function drawSocialCircle(c,cx,cy,r){
+  c.save();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.fillStyle='#EBEBEB';c.fill();c.lineWidth=6;c.strokeStyle='#A6A6A6';c.stroke();
+  const wx=cx-30,wy=cy,sr=32;
+  c.beginPath();c.arc(wx,wy,sr,0,Math.PI*2);c.fillStyle='#25D366';c.fill();c.lineWidth=3.5;c.strokeStyle='#fff';c.stroke();
+  c.beginPath();c.arc(wx,wy-1,sr*0.52,0.25*Math.PI,2.05*Math.PI);c.lineTo(wx-sr*0.5,wy+sr*0.5);c.closePath();c.lineWidth=4.5;c.stroke();
+  const ix=cx+30,iy=cy,ig=c.createLinearGradient(ix-sr,iy+sr,ix+sr,iy-sr);
+  ig.addColorStop(0,'#f09433');ig.addColorStop(0.5,'#dc2743');ig.addColorStop(1,'#bc1888');
+  c.beginPath();c.arc(ix,iy,sr,0,Math.PI*2);c.fillStyle=ig;c.fill();c.lineWidth=3.5;c.strokeStyle='#fff';c.stroke();
+  c.lineWidth=4.5;rRect(c,ix-16,iy-16,32,32,8);c.stroke();
+  c.beginPath();c.arc(ix,iy,7.5,0,Math.PI*2);c.stroke();
+  c.beginPath();c.arc(ix+9,iy-9,2.5,0,Math.PI*2);c.fillStyle='#fff';c.fill();c.restore();
+}
+
+function drawHandNFCLeft(c,cx,cy){
+  c.save();const gold='#E5B822';c.strokeStyle=gold;c.lineWidth=9;
+  c.beginPath();c.arc(cx,cy,180,0,Math.PI*2);c.stroke();
+  c.lineWidth=10;c.lineCap='round';
+  for(let i=1;i<=4;i++){c.beginPath();c.arc(cx-32,cy-15,i*25,0.72*Math.PI,1.28*Math.PI);c.stroke();}
+  c.fillStyle='#1A1A1A';c.strokeStyle=gold;c.lineWidth=8;
+  rRect(c,cx-12,cy-92,118,200,18);c.fill();c.stroke();
+  c.lineWidth=4;rRect(c,cx-1,cy-70,96,150,8);c.stroke();
+  c.beginPath();c.moveTo(cx+34,cy-81);c.lineTo(cx+60,cy-81);c.stroke();
+  c.lineWidth=4;for(let i=1;i<=3;i++){c.beginPath();c.arc(cx+47,cy-34,i*8,-0.75*Math.PI,-0.25*Math.PI);c.stroke();}
+  c.fillStyle=gold;c.font='bold 24px Arial';c.textAlign='center';c.fillText('NFC',cx+47,cy+2);
+  c.lineWidth=4;c.beginPath();c.arc(cx+47,cy+34,18,0,Math.PI*2);c.stroke();
+  c.beginPath();c.moveTo(cx+38,cy+34);c.lineTo(cx+45,cy+41);c.lineTo(cx+57,cy+27);c.stroke();
+  c.fillStyle='#1A1A1A';c.strokeStyle=gold;c.lineWidth=7;
+  rRect(c,cx-31,cy-18,28,44,12);c.fill();c.stroke();
+  for(let i=0;i<3;i++){rRect(c,cx+92,cy-15+i*30,30,24,11);c.fill();c.stroke();}
+  c.beginPath();c.moveTo(cx-21,cy+26);c.quadraticCurveTo(cx-29,cy+95,cx+15,cy+152);c.lineTo(cx+88,cy+152);c.quadraticCurveTo(cx+115,cy+108,cx+106,cy+68);c.fill();c.stroke();
+  c.restore();
+}
+
+async function drawCard(num,qrImg){
+  const W=1200,H=1200;
+  ctx.fillStyle='#1A1A1A';ctx.fillRect(0,0,W,H);
+  for(let i=0;i<5;i++)drawStar(ctx,260+i*170,115,62,27);
+  ctx.font='900 106px Arial';ctx.textAlign='right';ctx.fillStyle='#F2F2F2';ctx.fillText('CONNECT',635,265);
+  ctx.textAlign='left';ctx.fillStyle='#E5B822';ctx.fillText('WITH US',665,265);
+  ctx.fillStyle='#E6E6E6';ctx.font='600 36px Arial';ctx.textAlign='center';ctx.fillText('Leave a Review  •  Message Us  •  Follow Us',600,325);
+  ctx.strokeStyle='#B8921E';ctx.lineWidth=3.5;
+  ctx.beginPath();ctx.moveTo(110,368);ctx.lineTo(355,368);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(845,368);ctx.lineTo(1090,368);ctx.stroke();
+  ctx.fillStyle='#E5B822';ctx.font='bold 31px Arial';ctx.fillText('Your support helps us grow!',600,378);
+  drawGoogleCircle(ctx,235,515,92);ctx.fillStyle='#E6E6E6';ctx.font='600 32px Arial';ctx.textAlign='center';ctx.fillText('Google Review',235,652);
+  drawUPICircle(ctx,600,515,92);ctx.fillText('Pay here',600,652);
+  drawSocialCircle(ctx,965,515,92);ctx.fillText('Social links',965,652);
+  ctx.strokeStyle='#B8921E';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(80,695);ctx.lineTo(1120,695);ctx.stroke();
+  ctx.fillStyle='#E5B822';ctx.font='bold 35px Arial';ctx.textAlign='center';ctx.fillText('TAP YOUR PHONE HERE',335,758);
+  drawHandNFCLeft(ctx,335,960);
+  ctx.fillStyle='#E5B822';ctx.font='bold 35px Arial';ctx.textAlign='center';ctx.fillText('OR SCAN QR',905,758);
+  ctx.save();ctx.strokeStyle='#E5B822';ctx.lineWidth=5;ctx.setLineDash([16,10]);
+  rRect(ctx,732,780,346,346,12);ctx.stroke();ctx.restore();
+  ctx.fillStyle='#EAEAEA';rRect(ctx,748,796,314,314,6);ctx.fill();
+  if(qrImg){ctx.drawImage(qrImg,764,812,282,282);}else{ctx.fillStyle='#222';ctx.font='bold 28px Arial';ctx.textAlign='center';ctx.fillText('QR CODE',905,945);ctx.fillText('#C'+num,905,985);}
+  ctx.fillStyle='#CCCCCC';ctx.font='bold 23px Arial';ctx.textAlign='center';ctx.fillText('#C'+num,905,1152);
+  ctx.fillStyle='#D4D4D4';ctx.font='bold 23px Arial';ctx.textAlign='center';ctx.fillText('((nfc))  sanchitsmartcard.in',600,1184);
+}
+
 async function updatePrev(){
   const s=parseInt(stNum.value,10)||1,idx=Math.max(1,parseInt(prIdx.value,10)||1),cNum=s+idx-1;
   if(filesList.length>=idx){const img=await loadImg(await toDataURL(filesList.at(idx-1)));await drawCard(cNum,img);st.textContent='Showing #C'+cNum+' ('+filesList.at(idx-1).name+')';}else{await drawCard(cNum,null);}
@@ -97,4 +145,3 @@ drawCard(1,null);
 </script>
 </body>
 </html>
-  
