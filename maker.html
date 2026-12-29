@@ -305,3 +305,35 @@ async function generateAllAndPrint() {
   const status = document.getElementById('status');
   const printArea = document.getElementById('printArea');
   printArea.innerHTML = "";
+  const start = parseInt(document.getElementById('startNum').value) || 1;
+  const offCanvas = document.createElement('canvas');
+
+  for (let i = 0; i < qrFiles.length; i++) {
+    status.innerText = `4x4 Card ${i + 1} / ${qrFiles.length} taiyaar ho raha hai...`;
+    const dataUrl = await new Promise(res => {
+      const r = new FileReader();
+      r.onload = e => res(e.target.result);
+      r.readAsDataURL(qrFiles[i]);
+    });
+    const img = await new Promise(res => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.src = dataUrl;
+    });
+    drawCard(offCanvas, img, 'C' + (start + i));
+    const pageDiv = document.createElement('div');
+    pageDiv.className = 'print-page';
+    const outImg = document.createElement('img');
+    outImg.src = offCanvas.toDataURL('image/jpeg', 0.95);
+    pageDiv.appendChild(outImg);
+    printArea.appendChild(pageDiv);
+  }
+
+  status.innerText = "Saare " + qrFiles.length + " (4x4 inch) cards taiyaar hain! PDF save karein...";
+  setTimeout(() => window.print(), 500);
+}
+
+window.onload = updatePreview;
+</script>
+</body>
+</html>
