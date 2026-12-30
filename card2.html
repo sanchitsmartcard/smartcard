@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanchit Smart Card - Vertical PVC Review Card</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{margin:0;background:#0d0d0d;color:#fff;display:flex;flex-direction:column;align-items:center;padding:16px}
+.box{width:100%;max-width:460px;background:#181818;border:2px solid #d4af37;border-radius:12px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 6px;font-size:18px;color:#f5d061;text-align:center}
+p{margin:0 0 12px;font-size:12px;color:#ccc;text-align:center}
+.row{display:flex;gap:10px;margin-bottom:10px}
+.col{flex:1}
+label{display:block;font-size:11px;color:#f5d061;font-weight:bold;margin-bottom:4px}
+input{width:100%;background:#262626;border:1px solid #555;color:#fff;padding:9px;border-radius:6px;font-size:13px}
+button{width:100%;padding:13px;border:none;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer;margin-top:6px;background:#d4af37;color:#000}
+button:disabled{opacity:.5}
+#st{margin-top:10px;font-size:12px;text-align:center;color:#4ade80;font-weight:bold}
+canvas{width:255px;height:405px;border-radius:20px;background:#121212;margin-top:8px;box-shadow:0 12px 30px rgba(0,0,0,.9);border:1px solid #2b2b2b}
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>GOOGLE REVIEW PVC CARD MAKER</h2>
+  <p>Select QR images (c1 to c100) for 2.125 x 3.375 inch Print-Ready PDF</p>
+  <div style="margin-bottom:10px"><label>1. Select QR Images (Max 100)</label><input type="file" id="qrFiles" accept="image/*" multiple></div>
+  <div class="row">
+    <div class="col"><label>Start #C</label><input type="number" id="startNum" value="1" min="1"></div>
+    <div class="col"><label>Preview Index</label><input type="number" id="prevIdx" value="1" min="1"></div>
+  </div>
+  <button id="genBtn">GENERATE PRINT-READY PDF (PVC SIZE)</button>
+  <div id="st">Ready — Select QR images to preview #C1</div>
+</div>
+<label>Live Card Preview (CR80 PVC Size @ 300 DPI)</label>
+<canvas id="cv" width="638" height="1013"></canvas>
+<script>
+(function(){var s=document.createElement('script');s.src=['https://unpkg.com','jspdf@2.5.1','dist','jspdf.umd.min.js'].join('/');document.head.appendChild(s);})();
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),qrIn=document.getElementById('qrFiles'),stNum=document.getElementById('startNum'),prIdx=document.getElementById('prevIdx'),genBtn=document.getElementById('genBtn'),st=document.getElementById('st');
+let filesList=[];
+function sortFiles(f){return Array.from(f).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}));}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
+function toDataURL(file){return new Promise(res=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.readAsDataURL(file);});}
+function drawStar(c,cx,cy,outR,inR){let rot=Math.PI/2*3,step=Math.PI/5;c.beginPath();c.moveTo(cx,cy-outR);for(let i=0;i<5;i++){c.lineTo(cx+Math.cos(rot)*outR,cy+Math.sin(rot)*outR);rot+=step;c.lineTo(cx+Math.cos(rot)*inR,cy+Math.sin(rot)*inR);rot+=step;}c.closePath();c.fillStyle='#F5C518';c.fill();}
+
+function makeWhiteTransparentQR(img,size){
+  const off=document.createElement('canvas');
+  off.width=size;off.height=size;
+  const octx=off.getContext('2d');
+  octx.drawImage(img,0,0,size,size);
+  const id=octx.getImageData(0,0,size,size),d=id.data;
+  for(let i=0;i<d.length;i+=4){
+    const avg=(d[i]+d[i+1]+d[i+2])/3;
+    if(avg<128){d[i]=245;d[i+1]=245;d[i+2]=245;d[i+3]=255;}
+    else{d[i+3]=0;}
+  }
+  octx.putImageData(id,0,0);
+  return off;
+}
+
+function drawBigGoogleG(c,cx,cy,r){
+  c.save();
+  const lw=42;
+  c.lineWidth=lw;c.lineCap='butt';
+  c.beginPath();c.strokeStyle='#EA4335';c.arc(cx,cy,r,-0.82*Math.PI,-0.17*Math.PI);c.stroke();
+  c.beginPath();c.strokeStyle='#FBBC05';c.arc(cx,cy,r,0.77*Math.PI,1.23*Math.PI);c.stroke();
+  c.beginPath();c.strokeStyle='#34A853';c.arc(cx,cy,r,0.17*Math.PI,0.83*Math.PI);c.stroke();
+  c.beginPath();c.strokeStyle='#4285F4';c.arc(cx,cy,r,-0.04*Math.PI,0.22*Math.PI);c.stroke();
+  c.fillStyle='#4285F4';
+  c.fillRect(cx,cy-lw/2,r+lw/2,lw);
+  c.restore();
+}
+
+function drawNFCWaves(c,cx,cy){
+  c.save();
+  c.strokeStyle='#EAEAEA';c.lineWidth=7.5;c.lineCap='round';
+  for(let i=1;i<=4;i++){
+    c.beginPath();c.arc(cx-122,cy,i*17,0.75*Math.PI,1.25*Math.PI);c.stroke();
+    c.beginPath();c.arc(cx+122,cy,i*17,-0.25*Math.PI,0.25*Math.PI);c.stroke();
+  }
+  c.restore();
+}
+
+function drawSampleWhiteQR(c,x,y,s){
+  c.save();c.strokeStyle='#F2F2F2';c.fillStyle='#F2F2F2';c.lineWidth=8;
+  c.strokeRect(x+4,y+4,48,48);c.fillRect(x+18,y+18,20,20);
+  c.strokeRect(x+s-52,y+4,48,48);c.fillRect(x+s-38,y+18,20,20);
+  c.strokeRect(x+4,y+s-52,48,48);c.fillRect(x+18,y+s-38,20,20);
+  for(let r=0;r<7;r++){for(let col=0;col<7;col++){if((r+col)%2===0&&!(r<2&&col<2)&&!(r<2&&col>4)&&!(r>4&&col<2)){c.fillRect(x+66+col*13,y+66+r*13,10,10);}}}
+  c.restore();
+}
+
+async function drawCard(num,qrImg){
+  const W=638,H=1013;
+  ctx.fillStyle='#121212';ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle='#DFDFDF';ctx.font='600 27px Arial';ctx.textAlign='center';
+  ctx.fillText('HELP OTHERS DISCOVER US',W/2,112);
+
+  ctx.fillStyle='#FFFFFF';ctx.font='900 43px Arial';
+  ctx.fillText('REVIEW NOW!',W/2,168);
+
+  const qrSize=216,qrX=(W-qrSize)/2,qrY=220,qrMidY=qrY+qrSize/2;
+  drawNFCWaves(ctx,W/2,qrMidY);
+
+  if(qrImg){
+    const whiteQR=makeWhiteTransparentQR(qrImg,qrSize);
+    ctx.drawImage(whiteQR,qrX,qrY,qrSize,qrSize);
+  }else{
+    drawSampleWhiteQR(ctx,qrX,qrY,qrSize);
+  }
+
+  ctx.fillStyle='#EAEAEA';ctx.font='800 31px Arial';
+  ctx.fillText('TAP OR SCAN',W/2,496);
+
+  drawBigGoogleG(ctx,W/2,642,92);
+
+  for(let i=0;i<5;i++) drawStar(ctx,150+i*84,805,29,13);
+
+  ctx.fillStyle='#D8D8D8';ctx.font='700 22px Arial';ctx.textAlign='center';
+  ctx.fillText('SANCHIT SMART CARD  ((nfc))',W/2,900);
+
+  ctx.fillStyle='#7A7A7A';ctx.font='bold 19px Arial';
+  ctx.fillText('#C'+num+'  •  sanchitsmartcard.in',W/2,958);
+}
+
+async function updatePrev(){
+  const s=parseInt(stNum.value,10)||1,idx=Math.max(1,parseInt(prIdx.value,10)||1),cNum=s+idx-1;
+  if(filesList.length>=idx){const img=await loadImg(await toDataURL(filesList.at(idx-1)));await drawCard(cNum,img);st.textContent='Showing #C'+cNum+' ('+filesList.at(idx-1).name+')';}else{await drawCard(cNum,null);}
+}
+qrIn.addEventListener('change',async e=>{filesList=sortFiles(e.target.files);prIdx.value=1;st.textContent=filesList.length+' QR files loaded!';await updatePrev();});
+stNum.addEventListener('input',updatePrev);prIdx.addEventListener('input',updatePrev);
+genBtn.addEventListener('click',async()=>{
+  if(!filesList.length){alert('Pehle QR images select karein!');return;}
+  if(!window.jspdf){alert('PDF library load ho rahi hai, 2 sec baad click karein.');return;}
+  genBtn.disabled=true;const{jsPDF}=window.jspdf,dims=new Array(2.125,3.375),pdf=new jsPDF({orientation:'portrait',unit:'in',format:dims}),s=parseInt(stNum.value,10)||1;
+  for(let i=0;i<filesList.length;i++){
+    const cNum=s+i;st.textContent='Page '+(i+1)+'/'+filesList.length+' (#C'+cNum+')...';
+    const img=await loadImg(await toDataURL(filesList.at(i)));await drawCard(cNum,img);
+    const data=cv.toDataURL('image/jpeg',0.96);if(i>0)pdf.addPage(dims,'portrait');pdf.addImage(data,'JPEG',0,0,2.125,3.375);
+  }
+  pdf.save('SanchitSmartCard_PVC_C'+s+'-to-C'+(s+filesList.length-1)+'.pdf');
+  st.textContent='Done! '+filesList.length+'-page PVC PDF downloaded.';genBtn.disabled=false;
+});
+drawCard(1,null);
+</script>
+</body>
+</html>
